@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>博主运营中台 · 多平台自媒体管理</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#1f2430; --sub:#6b7280;
+  --line:#e5e7eb; --brand:#ff2e63; --brand2:#7c3aed;
+  --xhs:#ff2442; --dy:#000000; --ks:#ff5000; --bili:#00a1d6; --wb:#e6162d;
+  --ok:#16a34a; --warn:#f59e0b; --blue:#2563eb;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.layout{display:flex;min-height:100vh}
+/* ---------- sidebar ---------- */
+.side{width:210px;background:#16181f;color:#cbd5e1;padding:20px 0;flex-shrink:0;position:sticky;top:0;height:100vh}
+.side .logo{padding:0 18px 18px;font-size:16px;font-weight:800;color:#fff;border-bottom:1px solid #2a2d38}
+.side .logo small{display:block;font-weight:400;color:#8b93a7;margin-top:4px;font-size:11px}
+.nav{margin-top:12px}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;color:#cbd5e1;padding:11px 18px;cursor:pointer;font-size:13.5px;text-align:left}
+.nav button:hover{background:#23262f}
+.nav button.active{background:var(--brand);color:#fff}
+.side .foot{padding:14px 18px;font-size:11px;color:#6b7280;position:absolute;bottom:10px}
+/* ---------- main ---------- */
+.main{flex:1;padding:22px 28px;max-width:1200px}
+.page{display:none}
+.page.active{display:block}
+h1.pt{font-size:20px;margin-bottom:4px}
+p.pd{color:var(--sub);margin-bottom:18px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi .v{font-size:24px;font-weight:800;margin-top:4px}
+.kpi .l{color:var(--sub);font-size:12px}
+.kpi .delta{font-size:11px;margin-top:4px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;color:#fff;font-weight:600}
+.t-xhs{background:var(--xhs)} .t-dy{background:var(--dy)} .t-ks{background:var(--ks)} .t-bili{background:var(--bili)} .t-wb{background:var(--wb)}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit;background:#fff}
+textarea{resize:vertical;min-height:70px}
+label.f{display:block;font-size:12px;color:var(--sub);margin:8px 0 4px}
+.btn{display:inline-block;padding:9px 16px;border-radius:9px;border:none;background:var(--brand);color:#fff;font-weight:600;cursor:pointer;font-size:13px}
+.btn.ghost{background:#eef0f5;color:var(--ink)}
+.btn.mini{padding:4px 10px;font-size:12px;border-radius:7px}
+.btn.blue{background:var(--blue)} .btn.green{background:var(--ok)} .btn.purple{background:var(--brand2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600;font-size:12px}
+.muted{color:var(--sub);font-size:12px}
+.chip{display:inline-block;background:#eef0f5;border-radius:99px;padding:2px 10px;font-size:11.5px;margin:2px}
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{text-align:center;font-size:12px;color:var(--sub);padding:6px 0;font-weight:600}
+.cal .cell{min-height:96px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:11.5px;position:relative}
+.cal .cell.other{opacity:.35}
+.cal .cell.today{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.cal .cell .date{font-weight:700;font-size:11px;color:var(--sub);margin-bottom:4px}
+.ev{border-radius:6px;padding:3px 6px;margin-bottom:3px;color:#fff;font-size:10.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* rewrite result */
+.out-card{border-left:4px solid var(--brand);background:#fbfbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+.out-card h4{font-size:13px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.out-card pre{white-space:pre-wrap;font-size:12.5px;line-height:1.7;font-family:inherit;color:#374151}
+.copyok{color:var(--ok);font-size:11px}
+/* checklist */
+.ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ck input[type=checkbox]{width:18px;height:18px;margin-top:2px}
+.ck.done .t{text-decoration:line-through;color:#9ca3af}
+.badge-st{font-size:10.5px;padding:2px 8px;border-radius:99px;color:#fff}
+.st-todo{background:var(--warn)} .st-done{background:var(--ok)} .st-doing{background:var(--blue)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:4px}
+.hint{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="logo">博主运营中台<small>多平台自媒体 · 盈利增长</small></div>
+    <nav class="nav">
+      <button class="active" data-page="dash">📊 总览看板</button>
+      <button data-page="accounts">👤 账号管理</button>
+      <button data-page="assistant">🤖 智能运营助手</button>
+      <button data-page="rival">📡 竞品监控</button>
+      <button data-page="cal">📅 内容日历排期</button>
+      <button data-page="ideas">💡 选题灵感库</button>
+      <button data-page="rewrite">✍️ 跨平台一键改写</button>
+      <button data-page="checklist">✅ 今日发布清单</button>
+      <button data-page="data">💰 数据 & 收益</button>
+      <button data-page="deals">📑 商单管理</button>
+      <button data-page="banned">🛡️ 违禁词检测</button>
+      <button data-page="settings">⚙️ 设置 / AI</button>
+    </nav>
+    <div class="foot">数据保存在本机浏览器<br>离线可用 · 隐私安全</div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="page active" id="page-dash">
+      <h1 class="pt">总览看板</h1>
+      <p class="pd">一眼看清本周排期、内容产出与各平台收益效率。</p>
+      <div class="hint">💡 个人创作者无法拿到各平台自动发布接口，本平台采用「生成成品文案 → 你复制到各 App 发布」的半自动模式，这是目前最现实稳定的玩法。</div>
+      <div class="grid g4" id="kpis"></div>
+      <div class="row" style="margin-top:16px">
+        <div class="card" style="flex:1.4">
+          <strong>🔥 本周发布排期</strong>
+          <div id="weekList" style="margin-top:10px"></div>
+        </div>
+        <div class="card" style="flex:1">
+          <strong>📌 待办提醒</strong>
+          <div id="dashTodo" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ACCOUNTS ============ -->
+    <section class="page" id="page-accounts">
+      <h1 class="pt">账号管理</h1>
+      <p class="pd">把你的各平台账号登记成「名片」，关联粉丝数与带货权限。这里只做管理记录，不碰登录，永远不会封号。</p>
+      <div class="card">
+        <strong>＋ 登记一个账号</strong>
+        <div class="row" style="margin-top:8px">
+          <div style="flex:1"><label class="f">平台</label>
+            <select id="ac_platform">
+              <option value="xhs">小红书</option><option value="dy">抖音</option>
+              <option value="ks">快手</option><option value="bili">哔哩哔哩</option><option value="wb">微博</option>
+            </select>
+          </div>
+          <div style="flex:1.4"><label class="f">账号昵称 / 主页名</label><input id="ac_name" placeholder="例：小红薯探店日记"></div>
+          <div style="flex:1.4"><label class="f">主页链接（选填）</label>
+            <div style="display:flex;gap:6px">
+              <input id="ac_url" placeholder="https://..." style="flex:1">
+              <button class="btn ghost mini" type="button" onclick="pasteTo('ac_url')" title="从剪贴板粘贴">📋 粘贴</button>
+            </div>
+          </div>
+          <div style="flex:1"><label class="f">当前粉丝数</label><input id="ac_fans" type="number" placeholder="例 12000"></div>
+          <div style="flex:1"><label class="f">变现权限</label>
+            <select id="ac_perm">
+              <option value="未开通">未开通</option>
+              <option value="已开通">已开通(橱窗/星图/蒲公英)</option>
+              <option value="申请中">申请中</option>
+            </select>
+          </div>
+          <button id="ac_submit" class="btn" style="height:38px;margin-top:22px" onclick="addAccount()">保存账号</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong>📇 我的账号名片（<span id="ac_count">0</span> 个）</strong>
+        <div class="grid g2" id="acList" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- ============ ASSISTANT ============ -->
+    <section class="page" id="page-assistant">
+      <h1 class="pt">智能运营助手</h1>
+      <p class="pd">不只是记录——基于你的赛道自动产出选题、标题、话术和排期，帮你把"想发什么、怎么写、怎么接商单"这几件事一键搞定。</p>
+
+      <!-- 每日运营建议 -->
+      <div class="card">
+        <strong>🌅 今日运营建议</strong>
+        <div id="dailyTip" style="margin-top:10px"></div>
+      </div>
+
+      <!-- 选题引擎 -->
+      <div class="card">
+        <strong>🎯 爆款选题引擎</strong>
+        <p class="muted" style="margin:4px 0 10px">选一个赛道，自动生成 6 个可直接拍的选题，一键收入灵感库。</p>
+        <div class="row" style="align-items:center">
+          <select id="ai_cat" style="flex:1">
+            <option value="探店">探店</option><option value="好物">好物分享</option>
+            <option value="穿搭">穿搭</option><option value="教学">教学</option>
+          </select>
+          <button class="btn purple" onclick="genIdeas()">✨ 生成选题</button>
+        </div>
+        <div id="aiIdeas" style="margin-top:12px"></div>
+      </div>
+
+      <!-- 标题公式 -->
+      <div class="card">
+        <strong>📈 爆款标题公式改写器</strong>
+        <p class="muted" style="margin:4px 0 10px">输入你这条内容讲了啥，套用各平台爆款公式生成 5 个标题备选。</p>
+        <div class="row" style="align-items:center">
+          <input id="ai_topic" style="flex:2" placeholder="例：梨形身材秋冬怎么穿显高显瘦">
+          <button class="btn" onclick="genTitles()">🚀 生成标题</button>
+        </div>
+        <div id="aiTitles" style="margin-top:12px"></div>
+      </div>
+
+      <!-- 话术库 -->
+      <div class="card">
+        <strong>💬 现成话术库（一键复制）</strong>
+        <div class="row">
+          <div style="flex:1">
+            <h4 style="font-size:13px;margin-bottom:6px">评论区回复话术</h4>
+            <div id="replyScripts"></div>
+          </div>
+          <div style="flex:1">
+            <h4 style="font-size:13px;margin-bottom:6px">商单洽谈开场白</h4>
+            <div id="dealScripts"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 一键排期 -->
+      <div class="card">
+        <strong>📅 一键生成第一周完整排期</strong>
+        <p class="muted" style="margin:4px 0 10px">按"小红书探店/好物、抖音穿搭、B站教学"的合理节奏，直接帮你把下周排满。</p>
+        <button class="btn green" onclick="genWeekPlan()">🗓️ 帮我排满下周</button>
+      </div>
+    </section>
+
+    <!-- ============ RIVAL MONITOR ============ -->
+    <section class="page" id="page-rival">
+      <h1 class="pt">竞品监控</h1>
+      <p class="pd">真实公开热榜（每日自动从公开接口拉取，零风险）+ 同行账号档案。和你赛道匹配的热点会自动高亮，提醒你蹭。</p>
+
+      <!-- 热点雷达 -->
+      <div class="card">
+        <strong>🔥 今日热点雷达（真实数据 · 每日自动更新）</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px">
+          <span class="muted" id="hotMeta">数据加载中…</span>
+          <button class="btn ghost mini" onclick="loadHotlist()">🔄 刷新热点</button>
+        </div>
+        <div id="hotList"></div>
+      </div>
+
+      <!-- 赛道匹配 -->
+      <div class="card">
+        <strong>🎯 和我赛道相关的可蹭热点</strong>
+        <p class="muted" style="margin:4px 0 10px">关键词命中你的赛道（探店/美食/穿搭/教学）的热点，AI 帮你挑出来。</p>
+        <div id="hotMatch"></div>
+      </div>
+
+      <!-- 竞品档案 -->
+      <div class="card">
+        <strong>🕵️ 同行账号档案</strong>
+        <div class="row" style="margin-top:6px">
+          <div style="flex:1.2"><input id="rv_name" placeholder="同行昵称，例：某某探店"></div>
+          <div style="flex:1"><select id="rv_platform">
+            <option value="xhs">小红书</option><option value="dy">抖音</option>
+            <option value="ks">快手</option><option value="bili">B站</option><option value="wb">微博</option>
+          </select></div>
+          <div style="flex:2"><input id="rv_hit" placeholder="他的爆款选题/打法，例：专拍人均50小店"></div>
+          <button class="btn purple" style="height:38px;margin-top:22px" onclick="addRival()">＋ 收录</button>
+        </div>
+        <div id="rvList" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ============ CALENDAR ============ -->
+    <section class="page" id="page-cal">
+      <h1 class="pt">内容日历与排期</h1>
+      <p class="pd">按平台规划发布时间。点击日期格或下方按钮新建排期。</p>
+      <div class="card">
+        <div class="cal-head">
+          <strong id="calTitle"></strong>
+          <div>
+            <button class="btn ghost mini" onclick="moveCal(-1)">◀ 上月</button>
+            <button class="btn ghost mini" onclick="moveCal(1)">下月 ▶</button>
+            <button class="btn mini" style="margin-left:8px" onclick="openEventForm()">＋ 新建排期</button>
+          </div>
+        </div>
+        <div class="cal" id="calGrid"></div>
+      </div>
+      <div class="card" id="eventForm" style="display:none">
+        <strong id="eventFormTitle">新建排期</strong>
+        <div class="row" style="margin-top:6px">
+          <div style="flex:2"><label class="f">内容标题</label><input id="ev_title" placeholder="例：望京新开宝藏咖啡馆探店"></div>
+          <div style="flex:1"><label class="f">平台</label>
+            <select id="ev_platform">
+              <option value="xhs">小红书 · 探店/好物</option>
+              <option value="dy">抖音 · 穿搭</option>
+              <option value="ks">快手</option>
+              <option value="bili">哔哩哔哩 · 教学</option>
+              <option value="wb">微博</option>
+            </select>
+          </div>
+          <div style="flex:1"><label class="f">日期</label><input type="date" id="ev_date"></div>
+          <div style="flex:1"><label class="f">状态</label>
+            <select id="ev_status"><option value="todo">待发布</option><option value="doing">制作中</option><option value="done">已发布</option></select>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn" onclick="saveEvent()">保存排期</button>
+          <button class="btn ghost" onclick="closeEventForm()">取消</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ IDEAS ============ -->
+    <section class="page" id="page-ideas">
+      <h1 class="pt">选题灵感库</h1>
+      <p class="pd">随手记灵感，按赛道分类，标记是否已用，避免重复踩自己的题。</p>
+      <div class="card">
+        <div class="row">
+          <div style="flex:2"><input id="idea_input" placeholder="记一个灵感：例「梨形身材秋冬遮胯穿搭公式」"></div>
+          <div style="flex:1">
+            <select id="idea_cat">
+              <option value="探店">探店</option><option value="好物">好物分享</option>
+              <option value="穿搭">穿搭</option><option value="教学">教学</option><option value="其他">其他</option>
+            </select>
+          </div>
+          <button class="btn purple" onclick="addIdea()">＋ 收录灵感</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn ghost mini" onclick="filterIdea('all')">全部</button>
+          <button class="btn ghost mini" onclick="filterIdea('探店')">探店</button>
+          <button class="btn ghost mini" onclick="filterIdea('好物')">好物</button>
+          <button class="btn ghost mini" onclick="filterIdea('穿搭')">穿搭</button>
+          <button class="btn ghost mini" onclick="filterIdea('教学')">教学</button>
+          <button class="btn ghost mini" onclick="filterIdea('unused')">未用过的</button>
+        </div>
+        <div id="ideaList"></div>
+      </div>
+    </section>
+
+    <!-- ============ REWRITE ============ -->
+    <section class="page" id="page-rewrite">
+      <h1 class="pt">跨平台文案一键改写</h1>
+      <p class="pd">把你的原始素材（一段大白话），自动生成 5 个平台风格的成品文案，直接复制粘贴发布。</p>
+      <div class="card">
+        <label class="f">原始素材（你拍了什么/想讲什么，随便写）</label>
+        <textarea id="src_text" style="min-height:110px" placeholder="例：今天去了望京一家新开的咖啡馆，环境日系，手冲耶加雪菲 32 元，蛋糕好吃但有点小，适合拍照，周末人多建议下午去。"></textarea>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <label class="f" style="margin:0">选择要生成的平台：</label>
+          <span id="targets" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+          <button class="btn" style="margin-left:auto" onclick="rewrite()">🚀 一键生成各平台文案</button>
+        </div>
+      </div>
+      <div id="rewriteOut"></div>
+    </section>
+
+    <!-- ============ CHECKLIST ============ -->
+    <section class="page" id="page-checklist">
+      <h1 class="pt">今日发布清单（半自动发布）</h1>
+      <p class="pd">今天该发什么，按清单逐项打勾。文案去「跨平台改写」里生成。</p>
+      <div class="card">
+        <strong>📋 今日待发布任务</strong>
+        <div id="ckList" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- ============ DATA ============ -->
+    <section class="page" id="page-data">
+      <h1 class="pt">数据 & 收益看板</h1>
+      <p class="pd">手动录入各平台数据（每周一次即可），自动算出每个平台的变现效率。</p>
+      <div class="card">
+        <strong>录入本周数据</strong>
+        <div class="row" style="margin-top:8px">
+          <div style="flex:1"><label class="f">平台</label>
+            <select id="d_platform"><option value="xhs">小红书</option><option value="dy">抖音</option><option value="ks">快手</option><option value="bili">B站</option><option value="wb">微博</option></select>
+          </div>
+          <div style="flex:1"><label class="f">本周涨粉数</label><input id="d_fans" type="number" placeholder="例 320"></div>
+          <div style="flex:1"><label class="f">本周总播放/阅读</label><input id="d_views" type="number" placeholder="例 12000"></div>
+          <div style="flex:1"><label class="f">本周收益（元）</label><input id="d_money" type="number" placeholder="例 150"></div>
+          <button class="btn green" style="height:38px;margin-top:22px" onclick="addData()">录入</button>
+        </div>
+      </div>
+      <div class="grid g4" id="dataKpis" style="margin-top:16px"></div>
+      <div class="card" style="margin-top:16px">
+        <strong>各平台收益效率对比</strong>
+        <table style="margin-top:8px">
+          <thead><tr><th>平台</th><th>累计涨粉</th><th>累计播放</th><th>累计收益(元)</th><th>每万播放收益(元)</th></tr></thead>
+          <tbody id="dataTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ DEALS (商单管理) ============ -->
+    <section class="page" id="page-deals">
+      <h1 class="pt">商单管理</h1>
+      <p class="pd">把每一笔商单从「接单」跟到「回款」，自动算你真正到手多少钱（扣平台抽成/税）。</p>
+
+      <div class="grid g4" id="dealKpis" style="margin-bottom:16px"></div>
+
+      <div class="card">
+        <strong>＋ 记一笔新商单</strong>
+        <div class="row" style="margin-top:8px">
+          <div style="flex:1.4"><label class="f">品牌/客户</label><input id="dl_brand" placeholder="例：某咖啡品牌"></div>
+          <div style="flex:1"><label class="f">平台</label>
+            <select id="dl_platform">
+              <option value="xhs">小红书</option><option value="dy">抖音</option>
+              <option value="ks">快手</option><option value="bili">B站</option><option value="wb">微博</option>
+            </select>
+          </div>
+          <div style="flex:1"><label class="f">报价(元)</label><input id="dl_price" type="number" placeholder="例 2000"></div>
+          <div style="flex:1"><label class="f">当前状态</label>
+            <select id="dl_status">
+              <option value="接谈中">接谈中</option><option value="已确认">已确认</option>
+              <option value="制作中">制作中</option><option value="已发布">已发布</option><option value="已回款">已回款</option>
+            </select>
+          </div>
+          <button class="btn" style="height:38px;margin-top:22px" onclick="addDeal()">保存</button>
+        </div>
+      </div>
+
+      <!-- 到手金额计算器 -->
+      <div class="card">
+        <strong>🧮 到手金额计算器（试算）</strong>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <label class="f" style="margin:0">报价</label><input id="calc_price" type="number" style="width:110px" placeholder="2000">
+          <label class="f" style="margin:0">平台抽成%</label><input id="calc_cut" type="number" style="width:90px" placeholder="10">
+          <label class="f" style="margin:0">税点%</label><input id="calc_tax" type="number" style="width:90px" placeholder="6">
+          <button class="btn blue mini" onclick="calcNet()">算到手</button>
+          <span id="calcOut" style="font-weight:800;color:var(--brand);font-size:15px"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>📑 商单列表</strong>
+        <table style="margin-top:8px">
+          <thead><tr><th>品牌</th><th>平台</th><th>报价</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="dealTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ 违禁词检测 ============ -->
+    <section class="page" id="page-banned">
+      <h1 class="pt">违禁词 / 限流词检测</h1>
+      <p class="pd">发文案前先扫一遍，避免踩平台广告法敏感词被限流。粘贴你写好的文案：</p>
+      <div class="card">
+        <textarea id="ban_input" style="min-height:120px" placeholder="把你准备发的小红书/抖音文案粘到这里…"></textarea>
+        <div style="margin-top:10px">
+          <button class="btn purple" onclick="checkBanned()">🔍 检测违禁词</button>
+        </div>
+        <div id="banOut" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS / AI ============ -->
+    <section class="page" id="page-settings">
+      <h1 class="pt">设置 / AI</h1>
+      <p class="pd">配置你的大模型 API，让「跨平台改写」从模板升级成真正的 AI 生成。支持 DeepSeek / 豆包 / 通义等 OpenAI 兼容接口。</p>
+      <div class="card">
+        <strong>🔑 AI 接口配置</strong>
+        <div class="row" style="margin-top:8px">
+          <div style="flex:1.6"><label class="f">API 地址 (base_url)</label>
+            <input id="ai_base" placeholder="例：https://api.deepseek.com/v1">
+          </div>
+          <div style="flex:1"><label class="f">模型名</label>
+            <input id="ai_model" placeholder="deepseek-chat">
+          </div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <div style="flex:1.6"><label class="f">API Key</label>
+            <input id="ai_key" type="password" placeholder="sk-xxxx（只存在你本机 config.json）">
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <button class="btn green" onclick="saveAiConfig()">💾 保存配置</button>
+          <button class="btn blue mini" onclick="testAi()">🧪 测试连接</button>
+          <span id="aiCfgMsg" style="margin-left:8px;font-size:13px"></span>
+        </div>
+        <p class="muted" style="margin-top:10px">💡 没配 Key 也能用：改写功能会自动回退到内置模板。配了 Key 之后，「跨平台改写」就是真 AI 帮你按各平台风格生成。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   数据层：localStorage 持久化
+============================================================ */
+const LS_KEY = "blogger_platform_v1";
+const PLATFORMS = {
+  xhs:{name:"小红书",cls:"t-xhs",role:"探店/好物分享",
+       tips:"标题带 emoji+数字，正文种草口吻，结尾挂 #话题标签，9图/视频封面精致"},
+  dy:{name:"抖音",cls:"t-dy",role:"穿搭",
+       tips:"前3秒钩子，口播口语化，15-60秒，字幕+BGM，结尾引导点赞关注"},
+  ks:{name:"快手",cls:"t-ks",role:"接地气好物种草",
+       tips:"真实感优先，老铁称呼，长一点视频，讲清楚性价比"},
+  bili:{name:"B站",cls:"t-bili",role:"教学干货",
+       tips:"结构化(分P/时间轴)，干货密度高，开头抛结论，结尾总结三连"},
+  wb:{name:"微博",cls:"t-wb",role:"话题发酵/热搜",
+       tips:"短平快，带2-3个#话题#，配九宫格或短视频，引导评论区互动"}
+};
+const DEFAULT_DATA = {events:[],ideas:[],datas:[],accounts:[],rivals:[],deals:[],ckDone:{}};
+let DB = {...DEFAULT_DATA};
+const API = "/api";
+async function apiGet(t){ try{ const r=await fetch(API+"/"+t); return await r.json(); }catch(e){ return []; } }
+async function apiPost(t, obj){ try{ await fetch(API+"/"+t,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}); }catch(e){} }
+async function apiDel(t,id){ try{ await fetch(API+"/"+t+"/"+id,{method:"DELETE"}); }catch(e){} }
+
+// 从后端各表全量加载到 DB
+async function loadAll(){
+  const [events,ideas,datas,accounts,rivals,deals] = await Promise.all([
+    apiGet("events"),apiGet("ideas"),apiGet("datas"),apiGet("accounts"),apiGet("rivals"),apiGet("deals")
+  ]);
+  DB.events=events; DB.ideas=ideas; DB.datas=datas; DB.accounts=accounts; DB.rivals=rivals; DB.deals=deals;
+  renderAll();
+}
+// 写操作后把各表全量同步到后端（删除也因此生效）
+let _saveTimer=null;
+function save(){
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(()=>{
+    const tables={events:DB.events, ideas:DB.ideas, datas:DB.datas, accounts:DB.accounts, rivals:DB.rivals, deals:DB.deals};
+    for(const [t,arr] of Object.entries(tables)){
+      fetch(API+"/"+t+"/replace",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(arr)}).catch(()=>{});
+    }
+  },200);
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ============================================================
+   导航
+============================================================ */
+document.querySelectorAll(".nav button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("page-"+b.dataset.page).classList.add("active");
+    renderAll();
+  };
+});
+
+/* ============================================================
+   日历
+============================================================ */
+let calCursor = new Date(); calCursor.setDate(1);
+let editingEventId = null;
+function moveCal(d){ calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth()+d,1); renderCal(); }
+function renderCal(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  document.getElementById("calTitle").textContent = `${y} 年 ${m+1} 月`;
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  const today=new Date();
+  let html="";
+  ["日","一","二","三","四","五","六"].forEach(d=>html+=`<div class="dow">${d}</div>`);
+  for(let i=0;i<first;i++) html+=`<div class="cell other"><div class="date">${prevDays-first+1+i}</div></div>`;
+  for(let d=1;d<=days;d++){
+    const dateStr=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const isToday = today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
+    const evs=DB.events.filter(e=>e.date===dateStr);
+    let evHtml=evs.map(e=>`<div class="ev" style="background:var(--${e.platform==='dy'?'dy':e.platform})" onclick="editEvent('${e.id}')">${PLATFORMS[e.platform].name}·${e.title}</div>`).join("");
+    html+=`<div class="cell ${isToday?'today':''}"><div class="date">${d}</div>${evHtml}</div>`;
+  }
+  document.getElementById("calGrid").innerHTML=html;
+}
+function openEventForm(id){
+  editingEventId = id||null;
+  const f=document.getElementById("eventForm"); f.style.display="block";
+  document.getElementById("eventFormTitle").textContent = id?"编辑排期":"新建排期";
+  if(id){ const e=DB.events.find(x=>x.id===id);
+    ev_title.value=e.title; ev_platform.value=e.platform; ev_date.value=e.date; ev_status.value=e.status;
+  }else{ ev_title.value=""; ev_date.value=new Date().toISOString().slice(0,10); }
+  f.scrollIntoView({behavior:"smooth"});
+}
+function closeEventForm(){ document.getElementById("eventForm").style.display="none"; editingEventId=null; }
+function saveEvent(){
+  const title=ev_title.value.trim(); if(!title){alert("请填写标题");return;}
+  const obj={id:editingEventId||uid(),title,platform:ev_platform.value,date:ev_date.value,status:ev_status.value};
+  if(editingEventId){ const i=DB.events.findIndex(x=>x.id===editingEventId); DB.events[i]=obj; }
+  else DB.events.push(obj);
+  save(); closeEventForm(); renderAll();
+}
+function editEvent(id){ openEventForm(id); }
+function delEvent(id){ if(confirm("删除这条排期？")){ DB.events=DB.events.filter(e=>e.id!==id); save(); renderAll(); } }
+
+/* ============================================================
+   选题库
+============================================================ */
+let ideaFilter="all";
+function addIdea(){
+  const t=idea_input.value.trim(); if(!t)return;
+  DB.ideas.unshift({id:uid(),text:t,cat:idea_cat.value,used:false,created:new Date().toISOString().slice(0,10)});
+  save(); idea_input.value=""; renderIdeas();
+}
+function toggleIdea(id){ const i=DB.ideas.find(x=>x.id===id); if(i){i.used=!i.used; save(); renderIdeas();} }
+function delIdea(id){ DB.ideas=DB.ideas.filter(x=>x.id!==id); save(); renderIdeas(); }
+function filterIdea(f){ ideaFilter=f; renderIdeas(); }
+function renderIdeas(){
+  let list=DB.ideas;
+  if(ideaFilter==="unused") list=list.filter(i=>!i.used);
+  else if(ideaFilter!=="all") list=list.filter(i=>i.cat===ideaFilter);
+  const box=document.getElementById("ideaList");
+  if(!list.length){ box.innerHTML=`<p class="muted">还没有选题，上面记一条吧。</p>`; return; }
+  box.innerHTML=list.map(i=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
+      <input type="checkbox" ${i.used?"checked":""} onchange="toggleIdea('${i.id}')" style="width:16px;height:16px">
+      <span style="flex:1;${i.used?'text-decoration:line-through;color:#9ca3af':''}">${i.text}</span>
+      <span class="chip">${i.cat}</span>
+      <span class="muted">${i.created}</span>
+      <button class="btn ghost mini" onclick="delIdea('${i.id}')">删</button>
+    </div>`).join("");
+}
+
+/* ============================================================
+   跨平台改写引擎（模板化）
+============================================================ */
+let rewriteTargets = Object.keys(PLATFORMS);
+function renderTargets(){
+  document.getElementById("targets").innerHTML=Object.entries(PLATFORMS).map(([k,v])=>`
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer">
+      <input type="checkbox" checked onchange="toggleTarget('${k}')" style="width:15px;height:15px">${v.name}
+    </label>`).join("");
+}
+function toggleTarget(k){
+  const i=rewriteTargets.indexOf(k);
+  if(i>=0) rewriteTargets.splice(i,1); else rewriteTargets.push(k);
+}
+async function rewrite(){
+  const src=document.getElementById("src_text").value.trim();
+  if(!src){alert("先写一段原始素材");return;}
+  const out=document.getElementById("rewriteOut");
+  // 先尝试真 AI（配了 Key 才会成功）
+  out.innerHTML="<strong>🎯 各平台成品文案（点复制直接发布）</strong><p class='muted' style='margin:10px 0'>正在生成…</p>";
+  const aiText=await aiRewrite(src);
+  if(aiText){
+    out.innerHTML="<strong>🎯 各平台成品文案（AI 生成 · 点复制直接发布）</strong>" + aiText.split("\n").filter(l=>l.trim()).map(l=>`<div class="out-card" style="border-left-color:var(--brand)"><div style="white-space:pre-wrap;font-size:13.5px;line-height:1.8">${l}</div><button class="btn ghost mini" style="margin-top:8px" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.innerHTML='✓ 已复制'">📋 复制</button></div>`).join("");
+    return;
+  }
+  // 回退到内置模板
+  out.innerHTML="<strong>🎯 各平台成品文案（模板生成 · 点复制直接发布）</strong>" + rewriteTargets.map(p=>buildCard(p,src)).join("");
+}
+function buildCard(platform,src){
+  const P=PLATFORMS[platform];
+  let title,body,tags;
+  // 提取关键词作为简单变量
+  const kw = src.slice(0,14);
+  if(platform==="xhs"){
+    title=`🔥${kw}…我愿称之为天花板！`;
+    body=`姐妹们！今天真的被惊艳到了🥹\n\n${src}\n\n✨亮点：真实亲测，无广放心冲\n💰人均：丰俭由人，性价比在线\n📍位置：建议收藏不然刷着刷着就找不到了\n\n觉得有用的话点个收藏❤️，下期继续带你们挖宝～`;
+    tags="#探店 #好物分享 #宝藏店铺 #真实测评 #网红打卡";
+  }else if(platform==="dy"){
+    title=`${kw}｜3秒教会你`;
+    body=`【口播稿·15-45秒】\n\n(开头钩子) 先别划走！${kw}，今天这条视频你看完一定不亏。\n\n${src}\n\n(结尾) 觉得有用点个赞，关注我，每天教你一个穿搭/变美小技巧。`;
+    tags="#穿搭 #每日穿搭 #穿搭技巧 #ootd";
+  }else if(platform==="ks"){
+    title=`老铁们！${kw}`;
+    body=`家人们咱就是说，今天唠点实在的——\n\n${src}\n\n这玩意儿值不值，老铁们自己看。要的评论区扣1，我给你们发链接。\n觉得实在的给点个小红心❤️`;
+    tags="#好物推荐 #性价比 #实在分享";
+  }else if(platform==="bili"){
+    title=`【保姆级教学】${kw} 一次讲透（建议收藏）`;
+    body=`【结构脚本】\n\n0:00 开头：直接抛结论——${kw}，看完这期你就懂了。\n0:30 Part1 核心原理\n${src}\n3:00 Part2 实操演示\n5:00 常见误区\n5:30 结尾总结：三连支持，下一期讲进阶部分。`;
+    tags="#教学 #干货 #教程 #知识分享";
+  }else{
+    title=`${kw}`;
+    body=`${src}\n\n#话题1# #话题2# #话题3#\n\n（九宫格配图/15秒短视频）\n评论区聊聊你们怎么看👇`;
+    tags=`#热点 #${kw.slice(0,8)}`;
+  }
+  return `
+  <div class="out-card" style="border-left-color:var(--${platform})">
+    <h4><span class="tag ${P.cls}">${P.name}</span>
+      <span style="display:flex;gap:6px">
+        <button class="btn ghost mini" onclick="copyText(this,'t_${platform}')">📋 复制文案</button>
+        <button class="btn ghost mini" onclick="copyText(this,'h_${platform}')">📋 复制标题</button>
+      </span>
+    </h4>
+    <div class="muted" style="margin-bottom:6px">💡 ${P.tips}</div>
+    <pre id="h_${platform}">【标题】${title}\n\n【正文】${body}\n\n【标签】${tags}</pre>
+  </div>`;
+}
+function copyText(btn,id){
+  navigator.clipboard.writeText(document.getElementById(id).innerText).then(()=>{
+    const old=btn.innerHTML; btn.innerHTML="<span class='copyok'>✓ 已复制</span>";
+    setTimeout(()=>btn.innerHTML=old,1200);
+  });
+}
+
+/* ============================================================
+   今日发布清单
+============================================================ */
+function renderChecklist(){
+  const today=new Date().toISOString().slice(0,10);
+  const todays=DB.events.filter(e=>e.date===today);
+  const box=document.getElementById("ckList");
+  if(!todays.length){ box.innerHTML=`<p class="muted">今天没有排期。去「内容日历」安排一下吧～</p>`; return; }
+  box.innerHTML=todays.map(e=>{
+    const done=DB.ckDone[e.id];
+    return `
+    <div class="ck ${done?'done':''}">
+      <input type="checkbox" ${done?'checked':""} onchange="toggleCk('${e.id}')">
+      <div style="flex:1">
+        <div class="t"><span class="tag ${PLATFORMS[e.platform].cls}">${PLATFORMS[e.platform].name}</span> ${e.title}</div>
+        <div class="muted" style="margin-top:3px">📝 先去「跨平台改写」生成文案 → 复制到对应 App → 回来打勾</div>
+      </div>
+      <button class="btn ghost mini" onclick="delEvent('${e.id}')">删</button>
+    </div>`;
+  }).join("");
+}
+function toggleCk(id){ DB.ckDone[id]=!DB.ckDone[id]; save(); renderChecklist(); }
+
+/* ============================================================
+   数据 & 收益
+============================================================ */
+function addData(){
+  const f=+d_fans.value||0, v=+d_views.value||0, m=+d_money.value||0;
+  if(!f&&!v&&!m){alert("至少填一项");return;}
+  DB.datas.push({id:uid(),platform:d_platform.value,fans:f,views:v,money:m,week:new Date().toISOString().slice(0,10)});
+  save(); d_fans.value=d_views.value=d_money.value=""; renderData();
+}
+function agg(){
+  const sum={};
+  Object.keys(PLATFORMS).forEach(p=>sum[p]={fans:0,views:0,money:0});
+  DB.datas.forEach(d=>{ sum[d.platform].fans+=d.fans; sum[d.platform].views+=d.views; sum[d.platform].money+=d.money; });
+  return sum;
+}
+function renderData(){
+  const sum=agg();
+  let totalFans=0,totalMoney=0;
+  Object.values(sum).forEach(s=>{totalFans+=s.fans;totalMoney+=s.money;});
+  document.getElementById("dataKpis").innerHTML=`
+    <div class="kpi"><div class="l">累计涨粉</div><div class="v">${totalFans}</div></div>
+    <div class="kpi"><div class="l">累计收益(元)</div><div class="v" style="color:var(--brand)">${totalMoney}</div></div>
+    <div class="kpi"><div class="l">已录入周数</div><div class="v">${new Set(DB.datas.map(d=>d.week)).size}</div></div>
+    <div class="kpi"><div class="l">已发布内容</div><div class="v">${DB.events.filter(e=>e.status==='done').length}</div></div>`;
+  document.getElementById("dataTable").innerHTML=Object.entries(sum).map(([p,s])=>`
+    <tr><td><span class="tag ${PLATFORMS[p].cls}">${PLATFORMS[p].name}</span></td>
+    <td>${s.fans}</td><td>${s.views.toLocaleString()}</td>
+    <td>${s.money}</td>
+    <td>${s.views?(s.money/(s.views/10000)).toFixed(1):"—"}</td></tr>`).join("");
+}
+
+/* ============================================================
+   总览看板
+============================================================ */
+function renderDash(){
+  const sum=agg();
+  let totalFans=0,totalMoney=0;
+  Object.values(sum).forEach(s=>{totalFans+=s.fans;totalMoney+=s.money;});
+  const weekCount=DB.events.filter(e=>e.status!=="done").length;
+  document.getElementById("kpis").innerHTML=`
+    <div class="kpi"><div class="l">已管理账号</div><div class="v">${DB.accounts.length}</div></div>
+    <div class="kpi"><div class="l">累计收益(元)</div><div class="v" style="color:var(--brand)">${totalMoney}</div></div>
+    <div class="kpi"><div class="l">待发布内容</div><div class="v">${weekCount}</div></div>
+    <div class="kpi"><div class="l">灵感库储备</div><div class="v">${DB.ideas.filter(i=>!i.used).length}</div></div>`;
+  // 本周排期
+  const now=new Date(); now.setHours(0,0,0,0);
+  const end=new Date(now); end.setDate(now.getDate()+7);
+  const wk=DB.events.filter(e=>{const d=new Date(e.date);return d>=now&&d<=end;});
+  document.getElementById("weekList").innerHTML = wk.length? wk.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
+      <span><span class="tag ${PLATFORMS[e.platform].cls}">${PLATFORMS[e.platform].name}</span> ${e.title}</span>
+      <span class="muted">${e.date.slice(5)}</span>
+    </div>`).join("") : `<p class="muted">未来7天没有排期，去日历安排一下～</p>`;
+  // 待办
+  const todo=DB.events.filter(e=>e.status!=="done").slice(0,5);
+  document.getElementById("dashTodo").innerHTML = todo.length? todo.map(e=>`
+    <div style="padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
+      <span class="badge-st st-${e.status}">${e.status==='todo'?'待发布':'制作中'}</span> ${e.title}
+    </div>`).join("") : `<p class="muted">全部搞定，休息一下 ☕️</p>`;
+}
+
+/* ============================================================
+   账号管理
+============================================================ */
+let editingAccountId=null;
+function addAccount(){
+  const name=ac_name.value.trim(); if(!name){alert("请填写账号昵称");return;}
+  if(editingAccountId){
+    // 更新已有账号
+    const a=DB.accounts.find(x=>x.id===editingAccountId);
+    if(a){ a.platform=ac_platform.value; a.name=name; a.url=ac_url.value.trim(); a.fans=+ac_fans.value||0; a.perm=ac_perm.value; }
+    editingAccountId=null;
+    document.getElementById("ac_submit").textContent="保存账号";
+  }else{
+    // 新增
+    DB.accounts.push({
+      id:uid(), platform:ac_platform.value, name,
+      url:ac_url.value.trim(), fans:+ac_fans.value||0, perm:ac_perm.value
+    });
+  }
+  save(); ac_name.value=""; ac_url.value=""; ac_fans.value="";
+  renderAccounts(); renderDash();
+}
+function editAccount(id){
+  const a=DB.accounts.find(x=>x.id===id); if(!a) return;
+  editingAccountId=id;
+  ac_platform.value=a.platform; ac_name.value=a.name; ac_url.value=a.url||""; ac_fans.value=a.fans||""; ac_perm.value=a.perm;
+  document.getElementById("ac_submit").textContent="✓ 保存修改";
+  window.scrollTo({top:0,behavior:"smooth"});
+  ac_name.focus();
+}
+function cancelEdit(){ editingAccountId=null; ac_name.value=""; ac_url.value=""; ac_fans.value=""; document.getElementById("ac_submit").textContent="保存账号"; }
+function delAccount(id){ if(confirm("删除这个账号名片？")){ DB.accounts=DB.accounts.filter(a=>a.id!==id); if(editingAccountId===id) cancelEdit(); save(); renderAccounts(); renderDash(); } }
+function accFans(p){ const a=DB.accounts.filter(x=>x.platform===p); return a.reduce((s,x)=>s+(+x.fans||0),0); }
+function renderAccounts(){
+  const list=DB.accounts;
+  document.getElementById("ac_count").textContent=list.length;
+  const box=document.getElementById("acList");
+  if(!list.length){ box.innerHTML=`<p class="muted">还没有账号，先在上面登记你的小红书/抖音号吧。</p>`; return; }
+  box.innerHTML=list.map(a=>{
+    const P=PLATFORMS[a.platform];
+    const permColor = a.perm==="已开通"?"var(--ok)":a.perm==="申请中"?"var(--warn)":"#9ca3af";
+    return `
+    <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfbfd">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span class="tag ${P.cls}">${P.name}</span>
+        <strong style="font-size:15px">${a.name}</strong>
+        <span class="muted">${P.role}</span>
+      </div>
+      <div style="display:flex;gap:18px;font-size:12.5px;color:var(--sub);margin:6px 0">
+        <span>👥 粉丝 <b style="color:var(--ink)">${(a.fans||0).toLocaleString()}</b></span>
+        <span>💰 权限 <b style="color:${permColor}">${a.perm}</b></span>
+      </div>
+      ${a.url?`<div class="muted" style="font-size:11.5px;word-break:break-all">🔗 ${a.url}</div>`:""}
+      <div style="margin-top:8px;display:flex;gap:6px">
+        <button class="btn ghost mini" onclick="editAccount('${a.id}')">✏️ 编辑</button>
+        <button class="btn ghost mini" onclick="delAccount('${a.id}')">删除</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ============================================================
+   智能运营助手
+============================================================ */
+// --- 选题引擎：各赛道爆款选题库 ---
+const IDEA_POOL = {
+  "探店": [
+    "人均50吃到扶墙出的宝藏小馆",
+    "本地人带路！游客不知道的隐藏角落",
+    "这家网红店到底值不值得排队2小时？",
+    "一周打卡3家新店，踩雷与惊喜全记录",
+    "写字楼打工人的午餐性价比之王",
+    "地铁口5分钟可达的高颜值拍照地"
+  ],
+  "好物": [
+    "月薪5k也买得起的幸福感小物",
+    "用了半年才敢推荐的真·好物",
+    "拼多多vs旗舰店同款实测，差多少？",
+    "租房党必入：10件提升幸福感神器",
+    "踩雷合集：这些网红好物别再买了",
+    "回购3次以上的私藏清单公开"
+  ],
+  "穿搭": [
+    "梨形身材秋冬遮胯穿搭公式",
+    "155小个子显高10cm的穿搭逻辑",
+    "一件大衣的5种穿法，一周不重样",
+    "微胖女生避雷：这3种版型别碰",
+    "通勤穿搭：5分钟出门也能精致",
+    "秋冬叠穿层次感，手残党也能学会"
+  ],
+  "教学": [
+    "新手小白第一条视频怎么拍（保姆级）",
+    "手机拍出大片感的3个免费技巧",
+    "0粉丝起号，我踩过的5个坑",
+    "探店视频脚本结构一次讲透",
+    "剪映上手：5分钟做出卡点视频",
+    "如何找到你的内容定位不迷茫"
+  ]
+};
+function genIdeas(){
+  const cat=document.getElementById("ai_cat").value;
+  const pool=IDEA_POOL[cat];
+  document.getElementById("aiIdeas").innerHTML=pool.map((t,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)">
+      <span style="flex:1">${i+1}. ${t}</span>
+      <button class="btn mini" onclick="ideaToLib('${cat}', this)">＋ 收入灵感库</button>
+    </div>`).join("");
+}
+function ideaToLib(cat, btn){
+  const text=btn.parentElement.firstChild.textContent.replace(/^\d+\.\s/,"").trim();
+  DB.ideas.unshift({id:uid(),text,cat,used:false,created:new Date().toISOString().slice(0,10)});
+  save(); renderIdeas();
+  const old=btn.innerHTML; btn.innerHTML="<span class='copyok'>✓ 已收录</span>";
+  setTimeout(()=>btn.innerHTML=old,1200);
+}
+
+// --- 标题公式改写器 ---
+function genTitles(){
+  const topic=document.getElementById("ai_topic").value.trim();
+  if(!topic){alert("先填一句你要讲的内容");return;}
+  const formulas=[
+    `🔥${topic}｜看完这条帮你省1000块`,
+    `建议收藏！关于${topic}，90%的人都搞错了`,
+    `${topic}｜花了3个月踩坑，总结出这份攻略`,
+    `没人敢说的大实话：${topic}`,
+    `保姆级｜${topic}，新手3分钟上手`
+  ];
+  document.getElementById("aiTitles").innerHTML=formulas.map((t,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)">
+      <span style="flex:1">${t}</span>
+      <button class="btn ghost mini" onclick="copyText(this,'ti${i}')">📋 复制</button>
+      <span id="ti${i}" style="display:none">${t}</span>
+    </div>`).join("");
+}
+
+// --- 话术库 ---
+const REPLY_SCRIPTS = [
+  "谢谢喜欢！你的建议我记下啦，下期就按这个方向拍～",
+  "链接我放主页置顶啦，有问题随时问我💬",
+  "每个人感受可能不一样，建议先买小样试试哦～",
+  "关注我，下一期出更详细的版本！"
+];
+const DEAL_SCRIPTS = [
+  "你好呀～我是做{探店/穿搭}的博主，目前粉丝{X}，主要粉丝画像为18-30岁女性，对你们品牌调性很匹配，方便发一下合作brief吗？",
+  "您好，收到您的合作邀约。请问这次是纯置换还是有偿合作？报价和交付形式（图文/视频/几条）麻烦发我一下，我评估后尽快回复。",
+  "感谢认可！我的合作报价：图文{X}元/条，视频{X}元/条，长期合作可优惠。期待和贵品牌的长期共赢～"
+];
+function renderScripts(){
+  document.getElementById("replyScripts").innerHTML=REPLY_SCRIPTS.map((s,i)=>`
+    <div style="padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px">
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <span style="flex:1">${s}</span>
+        <button class="btn ghost mini" onclick="copyText(this,'rp${i}')">复制</button>
+      </div>
+      <span id="rp${i}" style="display:none">${s}</span>
+    </div>`).join("");
+  document.getElementById("dealScripts").innerHTML=DEAL_SCRIPTS.map((s,i)=>`
+    <div style="padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px">
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <span style="flex:1">${s}</span>
+        <button class="btn ghost mini" onclick="copyText(this,'dl${i}')">复制</button>
+      </div>
+      <span id="dl${i}" style="display:none">${s}</span>
+    </div>`).join("");
+}
+
+// --- 每日运营建议（按星期轮换） ---
+const DAILY_TIPS = [
+  "今天适合发抖音穿搭——晚上7-9点是穿搭流量高峰，封面用前后对比更抓人。",
+  "小红书今天发探店：下午2-4点发布，封面选最出片的那张，标题带数字+地点。",
+  "B站今天发教学：周末前发干货，时间轴标清楚，引导一键三连。",
+  "今天适合和评论区互动：把昨天新视频的评论挨个回一遍，提升权重。",
+  "今天做选题储备：去灵感库挑2个没用过的题，本周内拍掉。",
+  "今天复盘数据：看上周哪条播放最高，分析它的标题/封面/选题，复制成功。",
+  "今天发微博/快手：把本周最好的素材剪成短版本，带话题蹭流量。"
+];
+function renderDailyTip(){
+  const dow=new Date().getDay();
+  document.getElementById("dailyTip").innerHTML=`
+    <div style="background:#f5f3ff;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.8">
+      🤖 ${DAILY_TIPS[dow]}
+    </div>`;
+}
+
+// --- 一键生成第一周排期 ---
+function genWeekPlan(){
+  const start=new Date(); start.setDate(start.getDate()+1);
+  const plan=[
+    {off:0,platform:"xhs",title:"小红书探店：本周宝藏店铺打卡"},
+    {off:1,platform:"dy",title:"抖音穿搭：今日通勤穿搭分享"},
+    {off:2,platform:"dy",title:"抖音穿搭：穿搭避坑指南"},
+    {off:3,platform:"xhs",title:"小红书好物：近期爱用物清单"},
+    {off:4,platform:"bili",title:"B站教学：新手起号保姆级教程"},
+    {off:5,platform:"dy",title:"抖音穿搭：周末出游穿搭"},
+    {off:6,platform:"wb",title:"微博：本周内容精华+话题互动"}
+  ];
+  let added=0;
+  plan.forEach(p=>{
+    const d=new Date(start); d.setDate(start.getDate()+p.off);
+    const ds=d.toISOString().slice(0,10);
+    DB.events.push({id:uid(),title:p.title,platform:p.platform,date:ds,status:"todo"});
+    added++;
+  });
+  save(); renderCal(); renderAll();
+  alert(`已帮你排满未来一周（${added} 条）！去「内容日历」看看。`);
+}
+
+/* ============================================================
+   竞品监控
+============================================================ */
+// 赛道关键词库（用于热点匹配）
+const TRACK_WORDS = {
+  "探店/美食": ["美食","探店","吃","餐厅","咖啡","奶茶","火锅","小吃","夜宵","早茶","烧烤","面包","甜品"],
+  "穿搭": ["穿搭","时尚","衣服","外套","裙子","搭配","显高","显瘦","小个子","微胖","秋冬","通勤"],
+  "好物": ["好物","平价","推荐","测评","神器","性价比","回购","国货","开箱"],
+  "教学/涨粉": ["教程","新手","起号","自媒体","涨粉","运营","剪映","拍摄","流量","定位"]
+};
+let HOT_CACHE = [];
+
+// 全栈版：从后端 /api/hot 读真实热榜（后端直连，无跨域）
+function loadHotlist(){
+  document.getElementById("hotMeta").textContent="数据加载中…";
+  fetch(API+"/hot?_="+Date.now())
+    .then(r=>r.json())
+    .then(j=>{
+      if(j.ok){
+        HOT_CACHE = j.items.map(c=>({word:c.word, hot:c.index}));
+        const now=new Date();
+        document.getElementById("hotMeta").textContent=`更新于 ${now.toLocaleString()} · 共 ${HOT_CACHE.length} 条真实热搜`;
+        renderHotlist();
+      }else{
+        document.getElementById("hotMeta").textContent="⚠️ 拉取失败（"+(j.err||"网络")+"），点「刷新热点」重试";
+      }
+    })
+    .catch(()=>{ document.getElementById("hotMeta").textContent="⚠️ 后端未启动或网络异常，点「刷新热点」重试"; });
+}
+
+function renderHotlist(){
+  document.getElementById("hotList").innerHTML = HOT_CACHE.map((h,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px">
+      <span style="width:24px;font-weight:800;color:${i<3?'var(--brand)':'var(--sub)'}">${i+1}</span>
+      <span style="flex:1">${h.word}</span>
+      <button class="btn ghost mini" onclick="hotToIdea('${h.word.replace(/'/g,"")}')">＋ 蹭成选题</button>
+    </div>`).join("");
+  renderHotMatch();
+}
+function hotToIdea(word){
+  DB.ideas.unshift({id:uid(),text:`蹭热点：${word}`,cat:"其他",used:false,created:new Date().toISOString().slice(0,10)});
+  save(); renderIdeas();
+  alert(`已把「${word}」收入灵感库，去「选题灵感库」改成你的内容～`);
+}
+// 赛道匹配：高亮和你赛道相关的热点
+function renderHotMatch(){
+  const hits=[];
+  HOT_CACHE.forEach(h=>{
+    for(const [track,words] of Object.entries(TRACK_WORDS)){
+      if(words.some(w=>h.word.includes(w))){ hits.push({word:h.word,track}); break; }
+    }
+  });
+  document.getElementById("hotMatch").innerHTML = hits.length? hits.map(h=>`
+    <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:9px 12px;margin-bottom:6px;font-size:13px">
+      <b>${h.word}</b>
+      <span class="chip" style="margin-left:6px">命中：${h.track}</span>
+      <div class="muted" style="margin-top:3px">💡 建议：把这个热点套进你的${h.track}内容，今天就拍，流量窗口期短。</div>
+    </div>`).join("") : `<p class="muted">今天的热搜和你的赛道暂时没强相关，先抓通用流量或做常规内容。</p>`;
+}
+
+// 竞品档案 CRUD
+function addRival(){
+  const name=rv_name.value.trim(); if(!name){alert("填同行昵称");return;}
+  DB.rivals = DB.rivals||[];
+  DB.rivals.unshift({id:uid(),name,platform:rv_platform.value,hit:rv_hit.value.trim(),created:new Date().toISOString().slice(0,10)});
+  save(); rv_name.value=""; rv_hit.value="";
+  renderRivals();
+}
+function delRival(id){ DB.rivals=DB.rivals.filter(r=>r.id!==id); save(); renderRivals(); }
+function renderRivals(){
+  const list=DB.rivals||[];
+  const box=document.getElementById("rvList");
+  if(!list.length){ box.innerHTML=`<p class="muted">还没收录同行。刷到做得好的同行，就把他的打法记进来。</p>`; return; }
+  box.innerHTML=list.map(r=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px">
+      <span class="tag ${PLATFORMS[r.platform].cls}">${PLATFORMS[r.platform].name}</span>
+      <strong style="min-width:90px">${r.name}</strong>
+      <span style="flex:1;color:var(--sub)">${r.hit||"—"}</span>
+      <button class="btn ghost mini" onclick="delRival('${r.id}')">删</button>
+    </div>`).join("");
+}
+
+/* ============================================================
+   商单管理
+============================================================ */
+function addDeal(){
+  const brand=dl_brand.value.trim(); if(!brand){alert("填品牌名");return;}
+  DB.deals = DB.deals||[];
+  DB.deals.unshift({id:uid(),brand,platform:dl_platform.value,price:+dl_price.value||0,status:dl_status.value,date:new Date().toISOString().slice(0,10)});
+  save(); dl_brand.value=""; dl_price.value="";
+  renderDeals(); renderDash();
+}
+function cycleDeal(id){
+  const flow=["接谈中","已确认","制作中","已发布","已回款"];
+  const d=DB.deals.find(x=>x.id===id); if(!d)return;
+  const i=flow.indexOf(d.status); d.status=flow[(i+1)%flow.length];
+  save(); renderDeals(); renderDash();
+}
+function delDeal(id){ DB.deals=DB.deals.filter(x=>x.id!==id); save(); renderDeals(); renderDash(); }
+function calcNet(){
+  const p=+calc_price.value||0, cut=+calc_cut.value||0, tax=+calc_tax.value||0;
+  const net=p*(1-cut/100)*(1-tax/100);
+  document.getElementById("calcOut").textContent=`到手约 ${net.toFixed(0)} 元（扣抽成 ${cut}% + 税 ${tax}%）`;
+}
+function renderDeals(){
+  const list=DB.deals||[];
+  const done=list.filter(d=>d.status==="已回款");
+  const doing=list.filter(d=>d.status!=="已回款");
+  const totalDone=done.reduce((s,d)=>s+d.price,0);
+  const totalDoing=doing.reduce((s,d)=>s+d.price,0);
+  document.getElementById("dealKpis").innerHTML=`
+    <div class="kpi"><div class="l">在途商单</div><div class="v">${doing.length}</div></div>
+    <div class="kpi"><div class="l">在途金额(元)</div><div class="v" style="color:var(--warn)">${totalDoing}</div></div>
+    <div class="kpi"><div class="l">已回款</div><div class="v">${done.length} 笔</div></div>
+    <div class="kpi"><div class="l">累计回款(元)</div><div class="v" style="color:var(--ok)">${totalDone}</div></div>`;
+  const stColor={"接谈中":"#9ca3af","已确认":"#2563eb","制作中":"#f59e0b","已发布":"#7c3aed","已回款":"#16a34a"};
+  document.getElementById("dealTable").innerHTML = list.length? list.map(d=>`
+    <tr>
+      <td><strong>${d.brand}</strong></td>
+      <td><span class="tag ${PLATFORMS[d.platform].cls}">${PLATFORMS[d.platform].name}</span></td>
+      <td>¥${d.price}</td>
+      <td><span class="badge-st" style="background:${stColor[d.status]||'#9ca3af'}">${d.status}</span></td>
+      <td>
+        <button class="btn blue mini" onclick="cycleDeal('${d.id}')">推进状态</button>
+        <button class="btn ghost mini" onclick="delDeal('${d.id}')">删</button>
+      </td>
+    </tr>`).join("") : `<tr><td colspan="5" class="muted">还没记商单，有合作就记一笔吧。</td></tr>`;
+}
+
+/* ============================================================
+   违禁词检测
+============================================================ */
+const BANNED_WORDS = ["最","第一","国家级","顶级","极品","绝对","100%","纯天然","无副作用","万能","神效","包治","根治","秒过","必买","闭眼入","天花板","绝绝子","YYDS","最便宜","全网最低","永久","终身","秒杀","抢疯了","亲测有效","立竿见影"];
+function checkBanned(){
+  const text=document.getElementById("ban_input").value.trim();
+  if(!text){alert("先粘贴文案");return;}
+  const hits=[];
+  BANNED_WORDS.forEach(w=>{ if(text.includes(w)) hits.push(w); });
+  const box=document.getElementById("banOut");
+  if(!hits.length){
+    box.innerHTML=`<div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;border-radius:10px;padding:12px 14px;font-size:13.5px">✅ 没检测到常见违禁词，可以放心发（仍建议以平台实际审核为准）。</div>`;
+  }else{
+    box.innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:12px 14px;font-size:13.5px">
+      <strong>⚠️ 检测到 ${hits.length} 个敏感词，建议替换：</strong>
+      <div style="margin-top:8px">${hits.map(w=>`<span class="chip" style="background:#fecaca;color:#b91c1c;margin:2px">${w}</span>`).join("")}</div>
+      <div class="muted" style="margin-top:8px">💡 建议：把"最/第一/100%"这类绝对化用词改成"我个人很喜欢/亲测不错"，降低被限流风险。</div>
+    </div>`;
+  }
+}
+
+/* ============================================================
+   一键粘贴（WKWebView 里 Cmd+V 不灵，改用按钮读剪贴板）
+============================================================ */
+async function pasteTo(inputId){
+  const el=document.getElementById(inputId);
+  if(!el) return;
+  try{
+    const text=await navigator.clipboard.readText();
+    if(text){ el.value=text; el.focus(); return; }
+  }catch(e){}
+  // fallback：临时 textarea + execCommand
+  try{
+    const ta=document.createElement('textarea');
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus();
+    document.execCommand('paste');
+    if(ta.value) el.value=ta.value;
+    document.body.removeChild(ta);
+    el.focus();
+  }catch(e2){
+    alert('读取剪贴板失败。请在输入框里点一下，再按 Cmd+V 试试。');
+    el.focus();
+  }
+}
+
+/* ============================================================
+   AI 配置
+============================================================ */
+async function loadAiConfig(){
+  try{
+    const cfg=await (await fetch(API+"/config")).json();
+    ai_base.value=cfg.ai_base||""; ai_model.value=cfg.ai_model||"deepseek-chat"; ai_key.value=cfg.ai_key||"";
+  }catch(e){}
+}
+async function saveAiConfig(){
+  await fetch(API+"/config",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ai_base:ai_base.value.trim(), ai_model:ai_model.value.trim(), ai_key:ai_key.value.trim()})});
+  document.getElementById("aiCfgMsg").innerHTML="<span style='color:var(--ok)'>✓ 已保存</span>";
+  setTimeout(()=>document.getElementById("aiCfgMsg").textContent="",2000);
+}
+async function testAi(){
+  document.getElementById("aiCfgMsg").innerHTML="<span style='color:var(--sub)'>测试中…</span>";
+  await saveAiConfig();
+  const r=await fetch(API+"/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:"用一句话回复：连接成功"})});
+  const j=await r.json();
+  document.getElementById("aiCfgMsg").innerHTML = j.ok? `<span style='color:var(--ok)'>✓ AI 可用：${j.text.slice(0,30)}</span>` : `<span style='color:#b91c1c'>✗ ${j.text||j.error}</span>`;
+}
+// 真 AI 生成文案（配了 Key 就走它，否则返回 null 走模板）
+async function aiRewrite(topic){
+  const r=await fetch(API+"/ai",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:`你是资深自媒体运营。围绕"${topic}"，分别按小红书种草、抖音口播、快手老铁、B站教学、微博话题 5 个平台风格，各写一条文案，用【小红书】【抖音】【快手】【B站】【微博】开头分段。`})});
+  const j=await r.json();
+  return j.ok? j.text : null;
+}
+
+/* ============================================================
+   启动
+============================================================ */
+function renderAll(){ renderCal(); renderIdeas(); renderChecklist(); renderData(); renderDash(); renderAccounts(); renderRivals(); renderDeals(); }
+renderTargets();
+renderScripts();
+renderDailyTip();
+// 全栈版：先从后端数据库加载，再渲染
+loadAll();
+loadAiConfig();
+loadHotlist();
+</script>
+</body>
+</html>
